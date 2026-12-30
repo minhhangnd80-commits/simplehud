@@ -4,14 +4,20 @@ import java.util.List;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 
 public class PointsScreen extends ClickScreen {
-    private TextFieldWidget input;
+    private TextFieldWidget name, input;
     private int page;
 
     @Override
     public void init() {
-        input = new TextFieldWidget(0, textRenderer, width / 2 - 120, 40, 240, 18);
-        input.setMaxLength(60);
-        input.setFocused(true);
+        name = field(0, width / 2 - 140, 110);
+        input = field(1, width / 2 - 24, 164);
+        name.setFocused(true);
+    }
+
+    private TextFieldWidget field(int id, int x, int w) {
+        TextFieldWidget f = new TextFieldWidget(id, textRenderer, x, 40, w, 18);
+        f.setMaxLength(40);
+        return f;
     }
 
     @Override
@@ -19,7 +25,12 @@ public class PointsScreen extends ClickScreen {
         mouse(mouseX, mouseY);
         fill(0, 0, width, height, 0x90000000);
         boolean all = Config.num("points.on", 1) == 1;
-        drawCenteredString(textRenderer, "Type: name x y z  (or x y z), then Enter", width / 2, 28, 0xFFFFFF);
+        drawCenteredString(textRenderer, "Name (left), x y z (right), then Enter. Tab switches", width / 2, 28, 0xFFFFFF);
+        if (pressed && my >= 40 && my < 58) {
+            name.setFocused(mx < width / 2 - 27);
+            input.setFocused(mx >= width / 2 - 27);
+        }
+        name.render();
         input.render();
         if (button("All waypoints: " + (all ? "ON" : "OFF"), width / 2 - 70, 8, 140)) {
             Config.set("points.on", all ? 0 : 1);
@@ -47,25 +58,33 @@ public class PointsScreen extends ClickScreen {
 
     @Override
     public void keyPressed(char typed, int key) {
-        if (key == 1) minecraft.openScreen(null);
-        else if (key == 28 || key == 156) add();
-        else input.keyPressed(typed, key);
+        if (key == 1) {
+            minecraft.openScreen(null);
+        } else if (key == 28 || key == 156) {
+            add();
+        } else if (key == 15) { // Tab
+            boolean toCoords = name.isFocused();
+            name.setFocused(!toCoords);
+            input.setFocused(toCoords);
+        } else {
+            name.keyPressed(typed, key);
+            input.keyPressed(typed, key);
+        }
     }
 
-    // the last three words are coordinates, anything before is the name
     private void add() {
-        String[] w = input.getText().trim().split("[,;\\s]+");
-        int n = w.length;
-        if (n < 3) return;
+        String[] w = input.getText().trim().split("[,\\s]+");
+        if (w.length != 3) return;
         try {
-            for (int i = n - 3; i < n; i++) w[i] = "" + Integer.parseInt(w[i]);
+            for (int i = 0; i < 3; i++) w[i] = "" + Integer.parseInt(w[i]);
         } catch (NumberFormatException e) {
             return;
         }
-        String name = String.join(" ", java.util.Arrays.copyOf(w, n - 3));
+        String label = name.getText().replace(';', ' ').trim();
         List<String[]> list = Config.points();
-        list.add(new String[] {"1", w[n - 3], w[n - 2], w[n - 1], name.isEmpty() ? "Waypoint" : name});
+        list.add(new String[] {"1", w[0], w[1], w[2], label.isEmpty() ? "Waypoint" : label});
         Config.points(list);
+        name.setText("");
         input.setText("");
     }
 }

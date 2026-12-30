@@ -1,1 +1,1 @@
-{"schemaVersion":1,"id":"simplehud","version":"0.1.0","name":"Simple HUD","environment":"client","mixins":["simplehud.mixins.json"],"depends":{"minecraft":"1.8.9","fabricloader":">=0.17.3"}}
+{"schemaVersion":1,"id":"simplehud","version":"0.2.0","name":"Simple HUD","environment":"client","mixins":["simplehud.mixins.json"],"depends":{"minecraft":"1.8.9","fabricloader":">=0.17.3"}}

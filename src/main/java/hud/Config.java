@@ -9,6 +9,8 @@ public class Config {
     public static final KeyBinding POINTS = new KeyBinding("Waypoint menu", 50, "Simple HUD"); // M
     public static final KeyBinding SPRINT = new KeyBinding("Toggle sprint", 34, "Simple HUD"); // G
 
+    public static final KeyBinding CHAT = new KeyBinding("Hide chat", 35, "Simple HUD");            // H
+
     private static final File FILE = new File("config/simplehud.properties");
     private static final Properties P = new Properties();
 

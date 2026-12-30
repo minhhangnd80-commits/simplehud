@@ -19,6 +19,10 @@ public class GuiMixin {
         if (mc.screen == null) {
             while (Config.SPRINT.consumeClick()) toggled = !toggled;
             int mode = Config.num("sprint", 1);
+            while (Config.CHAT.consumeClick()) {
+                Config.set("hidechat", 1 - Config.num("hidechat", 0));
+                Config.save();
+            }
             boolean want = mode == 2 || mode == 1 && toggled;
             if (want || forced) KeyBinding.set(mc.options.sprintKey.getKeyCode(), want);
             forced = want;
