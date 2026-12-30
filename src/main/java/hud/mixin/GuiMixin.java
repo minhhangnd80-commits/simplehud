@@ -1,0 +1,31 @@
+package hud.mixin;
+
+import hud.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GameGui;
+import net.minecraft.client.options.KeyBinding;
+import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(GameGui.class)
+public class GuiMixin {
+    @Unique private boolean toggled, forced;
+
+    @Inject(method = "render", at = @At("TAIL"))
+    private void draw(float delta, CallbackInfo ci) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        if (mc.screen == null) {
+            while (Config.SPRINT.consumeClick()) toggled = !toggled;
+            int mode = Config.num("sprint", 1);
+            boolean want = mode == 2 || mode == 1 && toggled;
+            if (want || forced) KeyBinding.set(mc.options.sprintKey.getKeyCode(), want);
+            forced = want;
+            Hud.draw(mc, false);
+            if (mode == 1 && toggled) mc.textRenderer.drawWithShadow("[Sprinting toggled]", 4, 190, 0xAAAAAA);
+            if (Config.MENU.consumeClick()) mc.openScreen(new MenuScreen());
+            else if (Config.POINTS.consumeClick()) mc.openScreen(new PointsScreen());
+        }
+    }
+}
