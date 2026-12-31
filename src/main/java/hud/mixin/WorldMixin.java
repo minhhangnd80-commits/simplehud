@@ -1,10 +1,14 @@
 package hud.mixin;
 
 import hud.Config;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,6 +29,7 @@ public class WorldMixin {
         double cz = cam.lastZ + (cam.z - cam.lastZ) * delta;
 
         if (Config.num("beams", 1) == 1) beams(mc, cx, cy, cz);
+        if (Config.num("tulips", 0) == 1) tulip(mc, cam, cx, cy, cz);
         if (Config.num("points.on", 1) != 1) return;
 
         for (String[] p : Config.points()) {
@@ -93,6 +98,40 @@ public class WorldMixin {
         }
         GL11.glEnd();
         GL11.glDepthMask(true);
+        GL11.glPopAttrib();
+    }
+
+    // line to the nearest pink tulip lying on the ground
+    @Unique
+    private void tulip(Minecraft mc, Entity cam, double cx, double cy, double cz) {
+        Entity best = null;
+        double nearest = Double.MAX_VALUE;
+        for (Object o : mc.world.entities) {
+            if (!(o instanceof ItemEntity)) continue;
+            ItemStack item = ((ItemEntity) o).getItem();
+            if (item.getItem() != Item.byBlock(Blocks.RED_FLOWER) || item.getMetadata() != 7) continue;
+            Entity e = (Entity) o;
+            double d = (e.x - cx) * (e.x - cx) + (e.y - cy) * (e.y - cy) + (e.z - cz) * (e.z - cz);
+            if (d < nearest) {
+                nearest = d;
+                best = e;
+            }
+        }
+        if (best == null) return;
+
+        double yaw = Math.toRadians(cam.yaw), pitch = Math.toRadians(cam.pitch);
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glDisable(GL11.GL_LIGHTING);
+        GL11.glDisable(GL11.GL_DEPTH_TEST);
+        GL11.glDisable(GL11.GL_FOG);
+        GL11.glLineWidth(3);
+        GL11.glColor4f(1, 0.4F, 0.8F, 1);
+        GL11.glBegin(GL11.GL_LINES);
+        GL11.glVertex3d(-Math.sin(yaw) * Math.cos(pitch), cam.getEyeHeight() - Math.sin(pitch),
+            Math.cos(yaw) * Math.cos(pitch));
+        GL11.glVertex3d(best.x - cx, best.y - cy + 0.25, best.z - cz);
+        GL11.glEnd();
         GL11.glPopAttrib();
     }
 }

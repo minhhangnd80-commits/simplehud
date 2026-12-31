@@ -13,6 +13,8 @@ public class Config {
 
     public static final KeyBinding BRIGHT = new KeyBinding("Fullbright", 48, "Simple HUD");       // B
 
+    public static final KeyBinding BEAMS = new KeyBinding("Beacon beams", 49, "Simple HUD");     // N
+
     private static final File FILE = new File("config/simplehud.properties");
     private static final Properties P = new Properties();
 

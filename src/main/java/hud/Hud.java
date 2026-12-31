@@ -13,11 +13,11 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 
 public class Hud {
-    public static final String[] NAMES = {"potions", "armor", "saturation"};
+    public static final String[] NAMES = {"potions", "armor", "saturation", "coords"};
     private static final Identifier ICONS = new Identifier("textures/gui/container/inventory.png");
     private static final GuiElement GUI = new GuiElement() {};
     private static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
-    private static final int[][] DEFAULTS = {{4, 4}, {4, 80}, {4, 170}};
+    private static final int[][] DEFAULTS = {{4, 4}, {4, 80}, {4, 170}, {4, 200}};
 
     public static int x(int i) { return Config.num(NAMES[i] + ".x", DEFAULTS[i][0]); }
     public static int y(int i) { return Config.num(NAMES[i] + ".y", DEFAULTS[i][1]); }
@@ -69,6 +69,10 @@ public class Hud {
                 }
             }
             if (preview && drawn == 0) text(mc, "Armour", x(1), y(1));
+        }
+        if (on(3)) {
+            text(mc, String.format("XYZ: %d %d %d", (int) Math.floor(mc.player.x),
+                (int) Math.floor(mc.player.y), (int) Math.floor(mc.player.z)), x(3), y(3));
         }
         if (on(2) && !preview && mc.interactionManager.hasStatusBars()) saturation(mc);
     }

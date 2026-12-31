@@ -37,6 +37,10 @@ public class GuiMixin {
                 Config.set("fullbright", 1 - Config.num("fullbright", 0));
                 Config.save();
             }
+            while (Config.BEAMS.consumeClick()) {
+                Config.set("beams", 1 - Config.num("beams", 1));
+                Config.save();
+            }
             boolean want = mode == 2 || mode == 1 && toggled;
             if (want || forced) KeyBinding.set(mc.options.sprintKey.getKeyCode(), want);
             forced = want;
