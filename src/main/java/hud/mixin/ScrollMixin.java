@@ -2,7 +2,7 @@ package hud.mixin;
 
 import hud.Config;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.game.inventory.InventoryMenuScreen;
+import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
 import net.minecraft.inventory.slot.InventorySlot;
 import org.lwjgl.input.Mouse;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +18,6 @@ public class ScrollMixin {
         if (Config.num("scroller", 0) != 1 || !(self instanceof InventoryMenuScreen)) return;
         if (Mouse.getEventDWheel() == 0) return;
         InventorySlot slot = ((ContainerAccess) self).hud$hovered();
-        if (slot != null) ((ContainerAccess) self).hud$click(slot, slot.id, 0, 1);
+        if (slot != null) ((ContainerAccess) self).hud$click(slot, 0, 0, 1); // the game takes the slot number from the slot itself
     }
 }
