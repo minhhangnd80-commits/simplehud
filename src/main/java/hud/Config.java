@@ -11,6 +11,8 @@ public class Config {
 
     public static final KeyBinding CHAT = new KeyBinding("Hide chat", 35, "Simple HUD");            // H
 
+    public static final KeyBinding BRIGHT = new KeyBinding("Fullbright", 48, "Simple HUD");       // B
+
     private static final File FILE = new File("config/simplehud.properties");
     private static final Properties P = new Properties();
 

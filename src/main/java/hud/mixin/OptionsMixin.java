@@ -16,10 +16,11 @@ public class OptionsMixin {
     private void addKeys(CallbackInfo ci) {
         if (Arrays.asList(keyBindings).contains(Config.MENU)) return;
         int n = keyBindings.length;
-        keyBindings = Arrays.copyOf(keyBindings, n + 4);
+        keyBindings = Arrays.copyOf(keyBindings, n + 5);
         keyBindings[n] = Config.MENU;
         keyBindings[n + 1] = Config.POINTS;
         keyBindings[n + 2] = Config.SPRINT;
         keyBindings[n + 3] = Config.CHAT;
+        keyBindings[n + 4] = Config.BRIGHT;
     }
 }

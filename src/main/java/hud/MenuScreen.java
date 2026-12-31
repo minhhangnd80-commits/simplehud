@@ -8,7 +8,7 @@ public class MenuScreen extends ClickScreen {
     public void render(int mouseX, int mouseY, float delta) {
         mouse(mouseX, mouseY);
         Hud.draw(minecraft, true);
-        int left = width / 2 - 80, top = height / 2 - 70;
+        int left = width / 2 - 80, top = height / 2 - 90;
         drawCenteredString(textRenderer, "Drag HUD parts to move them", width / 2, top - 14, 0xFFFF55);
         for (int i = 0; i < 3; i++) {
             if (button(Hud.NAMES[i] + ": " + (Hud.on(i) ? "ON" : "OFF"), left, top + i * 20, 160)) {
@@ -25,7 +25,10 @@ public class MenuScreen extends ClickScreen {
         }
         boolean hide = Config.num("hidechat", 0) == 1;
         if (button("Chat: " + (hide ? "hidden" : "shown"), left, top + 120, 160)) Config.set("hidechat", hide ? 0 : 1);
-        if (button("Waypoints...", left, top + 140, 160)) {
+        boolean bright = Config.num("fullbright", 0) == 1, beams = Config.num("beams", 1) == 1;
+        if (button("Fullbright: " + (bright ? "ON" : "OFF"), left, top + 140, 160)) Config.set("fullbright", bright ? 0 : 1);
+        if (button("Beacon beams: " + (beams ? "ON" : "OFF"), left, top + 160, 160)) Config.set("beams", beams ? 0 : 1);
+        if (button("Waypoints...", left, top + 180, 160)) {
             Config.save();
             minecraft.openScreen(new PointsScreen());
             return;

@@ -16,11 +16,25 @@ public class GuiMixin {
     private void draw(float delta, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
+
+        // fullbright: raise gamma, and put the old value back when turned off
+        if (Config.num("fullbright", 0) == 1) {
+            if (mc.options.gamma < 100) {
+                Config.set("oldgamma", mc.options.gamma);
+                mc.options.gamma = 100;
+            }
+        } else if (mc.options.gamma >= 100) {
+            mc.options.gamma = Float.parseFloat(Config.get("oldgamma", "1"));
+        }
         if (mc.screen == null) {
             while (Config.SPRINT.consumeClick()) toggled = !toggled;
             int mode = Config.num("sprint", 1);
             while (Config.CHAT.consumeClick()) {
                 Config.set("hidechat", 1 - Config.num("hidechat", 0));
+                Config.save();
+            }
+            while (Config.BRIGHT.consumeClick()) {
+                Config.set("fullbright", 1 - Config.num("fullbright", 0));
                 Config.save();
             }
             boolean want = mode == 2 || mode == 1 && toggled;

@@ -1,11 +1,14 @@
 package hud.mixin;
 
 import hud.Config;
+import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.BlockPos;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -16,10 +19,13 @@ public class WorldMixin {
     private void waypoints(int pass, float delta, long time, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         Entity cam = mc.getCamera();
-        if (cam == null || Config.num("points.on", 1) != 1) return;
+        if (cam == null || mc.world == null) return;
         double cx = cam.lastX + (cam.x - cam.lastX) * delta;
         double cy = cam.lastY + (cam.y - cam.lastY) * delta;
         double cz = cam.lastZ + (cam.z - cam.lastZ) * delta;
+
+        if (Config.num("beams", 1) == 1) beams(mc, cx, cy, cz);
+        if (Config.num("points.on", 1) != 1) return;
 
         for (String[] p : Config.points()) {
             if (!p[0].equals("1")) continue;
@@ -55,5 +61,38 @@ public class WorldMixin {
             GL11.glEnable(GL11.GL_DEPTH_TEST);
             GL11.glPopMatrix();
         }
+    }
+
+    // a beam above every loaded beacon, with or without a pyramid
+    @Unique
+    private void beams(Minecraft mc, double cx, double cy, double cz) {
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glDisable(GL11.GL_LIGHTING);
+        GL11.glDisable(GL11.GL_CULL_FACE);
+        GL11.glDisable(GL11.GL_FOG);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glDepthMask(false);
+        GL11.glColor4f(0.8F, 1, 1, 0.4F);
+        GL11.glBegin(GL11.GL_QUADS);
+        for (Object o : mc.world.blockEntities) {
+            if (!(o instanceof BeaconBlockEntity)) continue;
+            BlockPos pos = ((BeaconBlockEntity) o).getPos();
+            double x = pos.getX() + 0.5 - cx, y = pos.getY() + 1 - cy, z = pos.getZ() + 0.5 - cz;
+            double top = y + 255;
+            // two crossed planes
+            GL11.glVertex3d(x - 0.2, y, z);
+            GL11.glVertex3d(x + 0.2, y, z);
+            GL11.glVertex3d(x + 0.2, top, z);
+            GL11.glVertex3d(x - 0.2, top, z);
+            GL11.glVertex3d(x, y, z - 0.2);
+            GL11.glVertex3d(x, y, z + 0.2);
+            GL11.glVertex3d(x, top, z + 0.2);
+            GL11.glVertex3d(x, top, z - 0.2);
+        }
+        GL11.glEnd();
+        GL11.glDepthMask(true);
+        GL11.glPopAttrib();
     }
 }
