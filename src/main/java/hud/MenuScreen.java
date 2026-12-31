@@ -37,6 +37,7 @@ public class MenuScreen extends ClickScreen {
         toggle("Beacon beams", "beams", 1);
         toggle("Tulip tracker", "tulips", 0);
         toggle("Item scroller", "scroller", 0);
+        toggle("Hitboxes", "hitboxes", 0);
         if (next("Waypoints...")) {
             Config.save();
             minecraft.openScreen(new PointsScreen());

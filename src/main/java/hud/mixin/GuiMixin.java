@@ -41,6 +41,10 @@ public class GuiMixin {
                 Config.set("beams", 1 - Config.num("beams", 1));
                 Config.save();
             }
+            while (Config.BOXES.consumeClick()) {
+                Config.set("hitboxes", 1 - Config.num("hitboxes", 0));
+                Config.save();
+            }
             boolean want = mode == 2 || mode == 1 && toggled;
             if (want || forced) KeyBinding.set(mc.options.sprintKey.getKeyCode(), want);
             forced = want;

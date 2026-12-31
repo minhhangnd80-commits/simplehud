@@ -15,6 +15,8 @@ public class Config {
 
     public static final KeyBinding BEAMS = new KeyBinding("Beacon beams", 49, "Simple HUD");     // N
 
+    public static final KeyBinding BOXES = new KeyBinding("Hitboxes", 37, "Simple HUD");      // K
+
     private static final File FILE = new File("config/simplehud.properties");
     private static final Properties P = new Properties();
 

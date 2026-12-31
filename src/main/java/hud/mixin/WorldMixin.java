@@ -30,6 +30,7 @@ public class WorldMixin {
 
         if (Config.num("beams", 1) == 1) beams(mc, cx, cy, cz);
         if (Config.num("tulips", 0) == 1) tulip(mc, cam, cx, cy, cz);
+        if (Config.num("hitboxes", 0) == 1) hitboxes(mc, cam, delta, cx, cy, cz);
         if (Config.num("points.on", 1) != 1) return;
 
         for (String[] p : Config.points()) {
@@ -131,6 +132,38 @@ public class WorldMixin {
         GL11.glVertex3d(-Math.sin(yaw) * Math.cos(pitch), cam.getEyeHeight() - Math.sin(pitch),
             Math.cos(yaw) * Math.cos(pitch));
         GL11.glVertex3d(best.x - cx, best.y - cy + 0.25, best.z - cz);
+        GL11.glEnd();
+        GL11.glPopAttrib();
+    }
+
+    // white boxes around entities; hidden behind walls like the normal F3+B view
+    @Unique
+    private void hitboxes(Minecraft mc, Entity cam, float delta, double cx, double cy, double cz) {
+        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glDisable(GL11.GL_LIGHTING);
+        GL11.glDisable(GL11.GL_FOG);
+        GL11.glLineWidth(2);
+        GL11.glColor4f(1, 1, 1, 1);
+        GL11.glBegin(GL11.GL_LINES);
+        for (Object o : mc.world.entities) {
+            Entity e = (Entity) o;
+            if (e == cam) continue;
+            double x = e.lastX + (e.x - e.lastX) * delta - cx;
+            double y = e.lastY + (e.y - e.lastY) * delta - cy;
+            double z = e.lastZ + (e.z - e.lastZ) * delta - cz;
+            double r = e.width / 2, top = y + e.height;
+            for (int i = 0; i < 4; i++) {
+                double a = (i & 1) == 0 ? -r : r, b = (i & 2) == 0 ? -r : r;
+                double h = (i & 2) == 0 ? y : top;
+                GL11.glVertex3d(x + a, y, z + b); // upright edge
+                GL11.glVertex3d(x + a, top, z + b);
+                GL11.glVertex3d(x - r, h, z + a); // edge along x
+                GL11.glVertex3d(x + r, h, z + a);
+                GL11.glVertex3d(x + a, h, z - r); // edge along z
+                GL11.glVertex3d(x + a, h, z + r);
+            }
+        }
         GL11.glEnd();
         GL11.glPopAttrib();
     }
